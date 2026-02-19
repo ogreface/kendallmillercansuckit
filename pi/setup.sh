@@ -107,8 +107,36 @@ RestartSec=10
 WantedBy=multi-user.target
 EOF
 
+sudo tee /etc/systemd/system/pi-badge-roast.service > /dev/null <<EOF
+[Unit]
+Description=Daily Kendall Roast
+After=network.target pi-badge-server.service
+Requires=pi-badge-server.service
+
+[Service]
+Type=oneshot
+User=$USER
+WorkingDirectory=$REPO_DIR
+ExecStart=$VENV/bin/python pi/daily_roast.py
+EnvironmentFile=$HOME/.pi_badge_env
+Environment=PYTHONUNBUFFERED=1
+EOF
+
+sudo tee /etc/systemd/system/pi-badge-roast.timer > /dev/null <<EOF
+[Unit]
+Description=Daily Kendall Roast Timer
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+RandomizedDelaySec=1800
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
 sudo systemctl daemon-reload
-sudo systemctl enable pi-badge-server pi-badge-telegram pi-badge-poller
+sudo systemctl enable pi-badge-server pi-badge-telegram pi-badge-poller pi-badge-roast.timer
 
 # ── 6. Finish ─────────────────────────────────────────────────────────────────
 echo "[6/6] Done!"
@@ -128,6 +156,7 @@ echo " 3. Start services:"
 echo "    sudo systemctl start pi-badge-server"
 echo "    sudo systemctl start pi-badge-telegram"
 echo "    sudo systemctl start pi-badge-poller"
+echo "    sudo systemctl start pi-badge-roast.timer"
 echo ""
 echo " 4. Tail logs:"
 echo "    journalctl -u pi-badge-server   -f"

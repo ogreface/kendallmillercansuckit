@@ -288,11 +288,34 @@ run phi3.5 at ~2 tokens/s — slow but functional for non-interactive tasks.
 
 ---
 
+## Part 6 — Daily Kendall Roast
+
+A systemd timer fires once a day (around 9:00 AM, with up to 30 minutes of
+random jitter so Kendall can't predict the exact moment). It picks a random
+message from the sacred scrolls and posts it to the badge.
+
+```bash
+# Start the timer
+sudo systemctl start pi-badge-roast.timer
+
+# Check when the next roast is scheduled
+systemctl list-timers pi-badge-roast.timer
+
+# Fire a roast manually (for when you just can't wait)
+sudo systemctl start pi-badge-roast.service
+
+# Check the last roast delivery
+journalctl -u pi-badge-roast -n 5
+```
+
+---
+
 ## Service management quick reference
 
 ```bash
 # Status
 sudo systemctl status pi-badge-server pi-badge-telegram pi-badge-poller
+systemctl list-timers pi-badge-roast.timer
 
 # Restart all
 sudo systemctl restart pi-badge-server pi-badge-telegram pi-badge-poller
@@ -301,6 +324,7 @@ sudo systemctl restart pi-badge-server pi-badge-telegram pi-badge-poller
 journalctl -u pi-badge-server   -f
 journalctl -u pi-badge-telegram -f
 journalctl -u pi-badge-poller   -f
+journalctl -u pi-badge-roast    -f
 
 # Deploy badge app manually
 mpremote cp -r ~/kendallmillercansuckit/badge/pi_messages/ :system/apps/pi_messages/
